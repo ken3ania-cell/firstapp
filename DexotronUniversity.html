@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Dexotron University - رفع ملفات الطلاب</title>
+    <style>
+        /* الهوية البصرية الجديدة: الزيتي، البيج، الذهبي */
+        /* زيتي: #556B2F (لون أساسي، للعناوين والأزرار) */
+        /* بيج: #FDF5E6 (لون فاتح للخلفية الرئيسية أو العناصر الخفيفة) */
+        /* ذهبي: #DAA520 (للتركيز أو الحدود) */
+        /* نص داكن: #333333 */
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #FDF5E6; /* خلفية بيج فاتح */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+            color: #333333; /* لون نص داكن افتراضي */
+            line-height: 1.6;
+        }
+        .container {
+            background-color: #FFFFFF; /* لوحة بيضاء أنيقة للمحتوى */
+            padding: 30px 50px;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); /* ظل أعمق قليلًا */
+            max-width: 650px;
+            width: 90%;
+            border: 1px solid #E0E0E0; /* حدود خفيفة */
+        }
+        h1 {
+            color: #556B2F; /* عنوان بلون زيتي */
+            margin-bottom: 25px;
+            font-size: 2.5em;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 2px solid #DAA520; /* خط ذهبي تحت العنوان */
+            padding-bottom: 10px;
+        }
+        form {
+            margin-top: 30px;
+            margin-bottom: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed #DAA520; /* خط ذهبي متقطع للفصل */
+        }
+        label {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 1.15em;
+            color: #556B2F; /* لون زيتي للوصف */
+            font-weight: 600;
+        }
+        input[type="file"] {
+            border: 2px solid #DAA520; /* حدود ذهبية للمدخل */
+            padding: 12px;
+            border-radius: 5px;
+            width: calc(100% - 28px);
+            max-width: 350px;
+            background-color: #fcfcfc;
+            color: #333333;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+        }
+        input[type="file"]:focus {
+            outline: none;
+            border-color: #556B2F; /* لون زيتي عند التركيز */
+        }
+        button {
+            background-color: #556B2F; /* زر بلون زيتي */
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        button:hover {
+            background-color: #6B8E23; /* زيتي أفتح عند التحويم */
+            transform: translateY(-2px); /* تأثير خفيف للزر */
+        }
+        #statusMessage {
+            margin-top: 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #556B2F; /* رسالة الحالة بلون زيتي */
+        }
+        .download-links {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed #DAA520; /* خط ذهبي متقطع للفصل */
+        }
+        .download-links a {
+            display: block;
+            margin-top: 12px;
+            color: #DAA520; /* روابط التحميل بلون ذهبي */
+            text-decoration: none;
+            font-size: 1.05em;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        .download-links a:hover {
+            color: #556B2F; /* لون زيتي عند التحويم على الروابط */
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Dexotron University</h1>
+    <form id="uploadForm">
+        <label for="fileInput">الرجاء رفع ملف علامات الطلاب هنا:</label>
+        <input type="file" id="fileInput" accept=".xlsx, .xls">
+        <br>
+        <button type="submit">بدء المعالجة</button>
+    </form>
+    <p id="statusMessage"></p>
+    <div id="downloadLinks" class="download-links"></div>
+    <p class="footer-text">تنفيذ: [eng:Ahlam Serhan]</p>
+</div>
+
+<script>
+    const form = document.getElementById('uploadForm');
+    const fileInput = document.getElementById('fileInput');
+    const statusMessage = document.getElementById('statusMessage');
+    const downloadLinksContainer = document.getElementById('downloadLinks');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const file = fileInput.files[0];
+        if (!file) {
+            statusMessage.textContent = 'الرجاء اختيار ملف Excel أولاً.';
+            statusMessage.style.color = '#EE2737'; // رسالة خطأ باللون الأحمر
+            return;
+        }
+        statusMessage.style.color = '#556B2F'; // إعادة اللون الافتراضي
+
+        const formData = new FormData();
+        formData.append('file', file);
+        downloadLinksContainer.innerHTML = ''; // مسح الروابط السابقة
+
+        try {
+            statusMessage.textContent = 'جارٍ رفع الملف ومعالجته، يرجى الانتظار...';
+            // **هنا يجب عليك وضع رابط الـ Webhook الخاص بك من n8n**
+            // تأكد من أن رابط الـ Webhook الخاص بك يستقبل طلبات POST
+            const response = await fetch('https://ahlamwisdom.app.n8n.cloud/webhook/4be559dd-654c-4f97-98ee-d36cfc250fba', {
+                method: 'POST',
+                body: formData,
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                statusMessage.textContent = 'تمت المعالجة بنجاح! يمكنك تحميل التقارير الآن:';
+                statusMessage.style.color = '#556B2F'; // رسالة نجاح بلون زيتي
+
+                if (data && typeof data === 'object') {
+                    for (const key in data) {
+                        if (data.hasOwnProperty(key) && data[key]) { // التحقق من وجود القيمة
+                            const link = document.createElement('a');
+                            link.href = data[key];
+                            link.textContent = 'تحميل ' + key;
+                            link.target = '_blank'; // يفتح الرابط في علامة تبويب جديدة
+                            downloadLinksContainer.appendChild(link);
+                        }
+                    }
+                } else {
+                    statusMessage.textContent = 'تمت المعالجة بنجاح، ولكن لم يتم استلام روابط تحميل التقارير. يرجى التحقق من n8n.';
+                    statusMessage.style.color = '#DAA520'; // تنبيه بلون ذهبي
+                }
+            } else {
+                statusMessage.textContent = 'حدث خطأ أثناء المعالجة. رمز الخطأ: ' + response.status + '. الرجاء المحاولة مرة أخرى أو الاتصال بالدعم.';
+                statusMessage.style.color = '#EE2737'; // رسالة خطأ باللون الأحمر
+            }
+        } catch (error) {
+            statusMessage.textContent = 'حدث خطأ غير متوقع: ' + error.message + '. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.';
+            statusMessage.style.color = '#EE2737'; // رسالة خطأ باللون الأحمر
+            console.error(error);
+        }
+    });
+</script>
+
+</body>
+</html>
